@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font-size:14px}[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fluently"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#58364D">
 <title>Fluently</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
-<style>
+<style>[hidden]{display:none!important}body{margin:0;font-size:14px}img{max-width:100%}</style><style>
 /* FLUENTLY · Editorial & Creative
    Concept: an independent magazine in your pocket. Hairline rules, square corners, big serif display with italic accents,
    full-bleed colour panels (plum cover, pink and lilac blocks), and uppercase micro-labels as the functional voice.
@@ -362,9 +362,7 @@ label.lbl{text-transform:none;letter-spacing:0;font-size:.85rem;font-weight:500}
 .fix .btn,.insight .btn,.feature .btn{align-self:flex-start}
 .path div span{white-space:nowrap}
 .path{gap:6px}
-</style>
-<div id="app" role="main"></div>
-<script>
+</style></head><body><div id="app" role="main"></div><script>
 /* ============================ CONTENT: mistake rules ============================ */
 /* Each rule is a rule-based checker for a common pattern. A real AI model would replace/extend this (see Mistakes.analyze). */
 const CATS={grammar:'Grammar',vocab:'Vocabulary',order:'Word order',prep:'Prepositions',natural:'Natural expressions',pron:'Pronunciation'};
@@ -1833,5 +1831,4 @@ Speech.init();
   window.addEventListener('hashchange',()=>{const n=(location.hash||'').replace('#','');if(TABS.some(t=>t[0]===n)&&route().name!==n)tab(n)});
   render();
 })();
-</script>
-</body></html>
+</script></body></html>

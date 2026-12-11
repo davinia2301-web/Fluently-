@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fluently"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#58364D">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Fluently"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#58364D">
 <title>Fluently</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1087,8 +1087,9 @@ const Speech={
     setTimeout(()=>next(0),60);return true},
   say(text,lang,rate){return this.play([{t:text}],{lang:lang||'en-GB',rate:rate||S.prefs.rate})}
 };
+const isStandalone=()=>{try{return window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
 const Listen={
-  can(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition)},
+  can(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition)&&!isStandalone()},
   rec:null,
   start({lang,onInterim,onFinal,onEnd,onError}){
     const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){onError&&onError('unsupported');return null}
@@ -1099,7 +1100,7 @@ const Listen={
     try{r.start();this.rec=r}catch(e){onError&&onError('start-failed');return null}
     return r},
   stop(){try{this.rec&&this.rec.stop()}catch(e){}this.rec=null},
-  errText(e){return e==='not-allowed'||e==='service-not-allowed'?"Microphone access isn't available in this view. You can type your answer instead, or open the app in your own browser to use your microphone.":e==='no-speech'?"I didn't hear anything. Try again, or type your answer.":e==='unsupported'?"Voice input isn't supported by this browser. Type your answer instead.":"Voice input didn't work this time. Type your answer instead."}
+  errText(e){if(isStandalone())return "iPhone doesn't allow voice recognition inside a home-screen app. Open Fluently in Safari to use the Speak button, or tap the microphone on your keyboard to dictate into the text box.";return e==='not-allowed'||e==='service-not-allowed'?"Microphone access isn't available in this view. You can type your answer instead, or open the app in your own browser to use your microphone.":e==='no-speech'?"I didn't hear anything. Try again, or type your answer.":e==='unsupported'?"Voice input isn't supported by this browser. Type your answer instead.":"Voice input didn't work this time. Type your answer instead."}
 };
 
 /* ============================ TUTOR ADAPTER (ready for AI) ============================ */
@@ -1235,7 +1236,7 @@ VIEWS.settings=function(el){
     Switch('Read tutor replies aloud','Uses your device voice in conversations.',S.prefs.tutorVoice,v=>{S.prefs.tutorVoice=v;save()}),
     h('div',{class:'stack',style:'gap:8px'},h('label',{class:'lbl'},'Default listening speed'),h('div',{class:'chips'},[.75,.9,1,1.15].map(r=>Chip(r+'×',S.prefs.rate===r,()=>{S.prefs.rate=r;save();render()})))),
     Btn('Test voice',{kind:'ghost',sm:true,onclick:()=>{if(!Speech.say('Hello! This is how your device reads English.','en-GB'))toast("This browser can't generate speech")}}),
-    h('div',{class:'tiny'},'Voice available: '+(Speech.can()?Speech.describe('en-GB'):'none')+' · Voice input: '+(Listen.can()?'supported by this browser':'not supported'))));
+    h('div',{class:'tiny'},'Voice available: '+(Speech.can()?Speech.describe('en-GB'):'none')+' · Voice input: '+(Listen.can()?'supported by this browser':isStandalone()?'not available in home-screen app mode (open in Safari)':'not supported'))));
   const ta=h('textarea',{class:'field',id:'backup',rows:3,placeholder:'Paste a backup here to restore it'});
   el.append(h('div',{class:'card'},h('div',{class:'h3'},'Your data'),h('p',{class:'small muted'},'Everything is stored in this browser only. Copy a backup to move it elsewhere.'),
     h('div',{class:'row wrap'},Btn('Copy backup',{kind:'soft',sm:true,onclick:()=>{const j=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(j):Promise.reject()).then(()=>toast('Backup copied')).catch(()=>{ta.value=j;ta.select();toast('Copy the text from the box')})}}),
@@ -1378,7 +1379,7 @@ VIEWS.voice=function(el){
   const body=h('div',{class:'stack'});
   el.append(Top('Voice practice',{eyebrow:'Say it out loud'}));
   el.append(h('div',{id:'vmode'}));
-  const status=Listen.can()?null:Note("This browser can't recognise speech, or the microphone isn't allowed here. You can type what you said instead; everything else works the same.");
+  const status=Listen.can()?null:Note(Listen.errText(isStandalone()?'x':'unsupported')+' Everything else works the same.');
   if(status)el.append(status);
   el.append(body);
   const segHost=el.querySelector('#vmode');

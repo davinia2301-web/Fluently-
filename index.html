@@ -1093,14 +1093,22 @@ const Listen={
   rec:null,
   start({lang,onInterim,onFinal,onEnd,onError}){
     const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){onError&&onError('unsupported');return null}
-    Speech.stop();const r=new R();r.lang=lang||'en-GB';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let final='',conf=null;
+    try{window.speechSynthesis&&window.speechSynthesis.speaking&&Speech.stop()}catch(e){}const r=new R();r.lang=lang||'en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let final='',conf=null;
     r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];if(res.isFinal){final+=res[0].transcript+' ';conf=res[0].confidence}else it+=res[0].transcript}onInterim&&onInterim((final+it).trim())};
     r.onerror=e=>{onError&&onError(e.error||'error')};
     r.onend=()=>{this.rec=null;onEnd&&onEnd(final.trim(),conf)};
     try{r.start();this.rec=r}catch(e){onError&&onError('start-failed');return null}
     return r},
   stop(){try{this.rec&&this.rec.stop()}catch(e){}this.rec=null},
-  errText(e){if(isStandalone())return "iPhone doesn't allow voice recognition inside a home-screen app. Open Fluently in Safari to use the Speak button, or tap the microphone on your keyboard to dictate into the text box.";return e==='not-allowed'||e==='service-not-allowed'?"Microphone access isn't available in this view. You can type your answer instead, or open the app in your own browser to use your microphone.":e==='no-speech'?"I didn't hear anything. Try again, or type your answer.":e==='unsupported'?"Voice input isn't supported by this browser. Type your answer instead.":"Voice input didn't work this time. Type your answer instead."}
+  errText(e){if(isStandalone())return "iPhone doesn't allow voice recognition inside a home-screen app. Open Fluently in Safari to use the Speak button, or tap the microphone on your keyboard to dictate into the text box.";
+    if(e==='service-not-allowed')return "Voice recognition is switched off on this iPhone. Turn on Settings > Siri > Listen / Dictation (Ajustes > Siri > Dictado), or tap the keyboard microphone instead. [service-not-allowed]";
+    if(e==='not-allowed')return "Safari didn't get microphone permission. Tap the 'aA' icon in the address bar > Website Settings > Microphone > Allow, then reload. [not-allowed]";
+    if(e==='no-speech')return "I didn't hear anything. Try again, or type your answer.";
+    if(e==='unsupported')return "Voice input isn't supported by this browser. Type your answer instead.";
+    if(e==='audio-capture')return "No microphone was found. Check that nothing else is using it. [audio-capture]";
+    if(e==='network')return "Voice recognition needs an internet connection. [network]";
+    if(e==='aborted')return "Voice input was interrupted. Tap Speak again. [aborted]";
+    return "Voice input didn't work this time. You can use the keyboard microphone instead. ["+(e||'unknown')+"]"}
 };
 
 /* ============================ TUTOR ADAPTER (ready for AI) ============================ */

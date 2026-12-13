@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Fluently"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#58364D">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fluently"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#58364D">
 <title>Fluently</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -199,7 +199,7 @@ button.item{background:none;border-left:0;border-right:0;border-bottom:0;text-al
 .wchip{padding:7px 11px;border:1px solid var(--line);background:var(--surface);border-radius:0}
 .wchip.good{background:var(--lilac-block);color:var(--on-block);border-color:transparent}
 .wchip.miss{background:var(--pink-block);color:var(--on-block);border-color:transparent}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;font-size:.82rem;z-index:50;max-width:90vw;animation:in .2s ease both;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));background:var(--ink);color:var(--bg);padding:11px 18px;font-size:.82rem;z-index:50;max-width:90vw;animation:in .2s ease both;text-align:center}
 .note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:transparent;border:1px solid var(--ink);color:var(--ink);font-size:.84rem}
 .note svg{width:18px;height:18px;flex:none;stroke:var(--brown);fill:none;stroke-width:1.6;margin-top:2px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:120px}
@@ -1100,7 +1100,7 @@ const Listen={
     try{r.start();this.rec=r}catch(e){onError&&onError('start-failed');return null}
     return r},
   stop(){try{this.rec&&this.rec.stop()}catch(e){}this.rec=null},
-  errText(e){if(isStandalone())return "iPhone doesn't allow voice recognition inside a home-screen app. Open Fluently in Safari to use the Speak button, or tap the microphone on your keyboard to dictate into the text box.";
+  errText(e){if(isStandalone()){try{const t=document.querySelector('textarea');t&&t.focus()}catch(x){}return "Tap the microphone on your keyboard (bottom right) and speak. It types for you."}
     if(e==='service-not-allowed')return "Voice recognition is switched off on this iPhone. Turn on Settings > Siri > Listen / Dictation (Ajustes > Siri > Dictado), or tap the keyboard microphone instead. [service-not-allowed]";
     if(e==='not-allowed')return "Safari didn't get microphone permission. Tap the 'aA' icon in the address bar > Website Settings > Microphone > Allow, then reload. [not-allowed]";
     if(e==='no-speech')return "I didn't hear anything. Try again, or type your answer.";
